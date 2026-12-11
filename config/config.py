@@ -1,8 +1,8 @@
 import os
 
 # Anki paths
-ANKI_COLLECTION_PATH = "/path/to/anki/collection"
-ANKI_MEDIA_PATH = "/path/to/anki/media/collection"
+ANKI_COLLECTION_PATH = os.path.expanduser("~/Library/Application Support/Anki2/User 1/collection.anki2")
+ANKI_MEDIA_PATH = os.path.expanduser("~/Library/Application Support/Anki2/User 1/collection.media")
 
 # Anki configuration
 DECK_NAME = "Deutsch"
