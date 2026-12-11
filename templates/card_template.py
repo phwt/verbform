@@ -12,7 +12,6 @@ FIELD_NAMES = [
     "article",
     "genitive",
     "plural",
-    "declension",
     "conjugations",
     "audio",
     "secondary_audio",
@@ -36,7 +35,6 @@ _ANSWER_DETAILS = (
 {{#base_german}}<div class="panel"><div class="label">Base German</div>{{base_german}}</div>{{/base_german}}
 {{#genitive}}<div class="panel"><div class="label">Genitive</div>{{genitive}}</div>{{/genitive}}
 {{#plural}}<div class="panel"><div class="label">Plural</div>{{plural}}</div>{{/plural}}
-{{#declension}}<div class="panel"><div class="label">Declension</div>{{declension}}</div>{{/declension}}
 {{#conjugations}}<div class="panel"><div class="label">Conjugations</div>{{conjugations}}</div>{{/conjugations}}
 {{#definition}}<details class="panel"><summary>View definition</summary><div class="detail-content">{{definition}}</div></details>{{/definition}}
 {{#example_german}}<div class="panel"><div class="label">Example</div><div class="example-german">{{example_german}}</div>{{#example_translation}}<div class="example-english">{{example_translation}}</div>{{/example_translation}}</div>{{/example_german}}
@@ -204,8 +202,8 @@ def build_note_fields(data, create_reverse=False):
     german = data.get(_WORD_KEYS[word_type], "")
     english = data.get(_TRANSLATION_KEYS[word_type], "")
     example_german_key, example_english_key = _EXAMPLE_KEYS[word_type]
-    article, base_german = _split_article(german) if word_type == "noun" else ("", german)
-    genitive, plural = _split_declension(data.get("stem", ""))
+    article, base_german = _split_article(german) if word_type == "noun" else ("", "")
+    genitive, plural = _split_declension(data.get("stem", ""), article)
     audio_clips = [
         sound_tag
         for key in _AUDIO_KEYS
@@ -225,7 +223,6 @@ def build_note_fields(data, create_reverse=False):
         "article": article,
         "genitive": genitive,
         "plural": plural,
-        "declension": data.get("stem", ""),
         "conjugations": data.get("conjugations", ""),
         "audio": audio_clips[0] if audio_clips else "",
         "secondary_audio": _sound_filename(secondary_audio),
@@ -262,10 +259,10 @@ def build_verb_cloze_text(data):
 
 def build_noun_cloze_text(data):
     article, word = _split_article(data.get("noun", ""))
-    genitive, plural = _split_declension(data.get("stem", ""))
+    genitive, plural = _split_declension(data.get("stem", ""), article)
     genitive_article = "der" if article == "die" else "des"
-    genitive_form = genitive.split(" ", 1)[-1] if " " in genitive else genitive
-    plural_form = plural[4:] if plural.startswith("die ") else plural
+    genitive_form = _without_declension_article(genitive)
+    plural_form = _without_declension_article(plural)
 
     return (
         f"{{{{c1::{article}::der/die/das}}}} {word}\n"
@@ -293,11 +290,37 @@ def _split_article(noun):
     return "", noun
 
 
-def _split_declension(stem):
+def _split_declension(stem, article=""):
     if not stem:
         return "", ""
-    genitive, separator, plural = stem.partition(",")
-    return genitive.strip(), plural.strip() if separator else ""
+
+    forms = [
+        form.strip()
+        for form in re.split(r"\s*[·,]\s*", stem)
+        if form.strip()
+    ]
+    genitive_form = _valid_declension_form(forms[0]) if forms else ""
+    plural_form = _valid_declension_form(forms[1]) if len(forms) > 1 else ""
+    genitive_article = "der" if article == "die" else "des"
+
+    return (
+        _with_declension_article(genitive_form, genitive_article),
+        _with_declension_article(plural_form, "die"),
+    )
+
+
+def _valid_declension_form(form):
+    return "" if form in {"-", "–", "—"} else form
+
+
+def _with_declension_article(form, article):
+    if not form or re.match(r"^(der|die|das|des)\s", form, re.IGNORECASE):
+        return form
+    return f"{article} {form}"
+
+
+def _without_declension_article(form):
+    return re.sub(r"^(der|die|das|des)\s+", "", form, flags=re.IGNORECASE)
 
 
 def _sound_filename(sound):
