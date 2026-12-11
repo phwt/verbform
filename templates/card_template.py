@@ -22,48 +22,55 @@ FIELD_NAMES = [
     "enable_reverse",
 ]
 
-CEFR_FIELD_TEMPLATE = (
-    "{{#cefr_level}}<div class=\"panel\"><div class=\"label\">CEFR level</div>"
-    "{{cefr_level}}</div>{{/cefr_level}}"
-)
-
-_ANSWER_DETAILS = (
-    "\n"
-    + CEFR_FIELD_TEMPLATE
-    + """
-{{#article}}<div class="panel"><div class="label">Article</div>{{article}}</div>{{/article}}
-{{#base_german}}<div class="panel"><div class="label">Base German</div>{{base_german}}</div>{{/base_german}}
-{{#genitive}}<div class="panel"><div class="label">Genitive</div>{{genitive}}</div>{{/genitive}}
-{{#plural}}<div class="panel"><div class="label">Plural</div>{{plural}}</div>{{/plural}}
-{{#conjugations}}<div class="panel"><div class="label">Conjugations</div>{{conjugations}}</div>{{/conjugations}}
-{{#definition}}<details class="panel"><summary>View definition</summary><div class="detail-content">{{definition}}</div></details>{{/definition}}
-{{#example_german}}<div class="panel"><div class="label">Example</div><div class="example-german">{{example_german}}</div>{{#example_translation}}<div class="example-english">{{example_translation}}</div>{{/example_translation}}</div>{{/example_german}}
+_ENTRY_HEADING = """
+<div class="entry-meta">
+{{#cefr_level}}<span>{{cefr_level}}</span><span class="meta-separator">·</span>{{/cefr_level}}
+<span>{{word_type}}</span>
+</div>
+<div class="entry-word">
+{{#base_german}}{{#article}}<span class="article">{{article}}</span> {{/article}}<span class="lemma">{{base_german}}</span>{{/base_german}}
+{{^base_german}}<span class="lemma">{{german}}</span>{{/base_german}}
+{{#audio}}<span class="audio">{{audio}}</span>{{/audio}}
+</div>
 """
-)
 
-_MANUAL_AUDIO_TEMPLATE = """
+_ENTRY_DETAILS = """
+{{#conjugations}}<div class="forms">{{conjugations}}</div>{{/conjugations}}
+{{#genitive}}<div class="forms">{{genitive}}{{#plural}} <span class="forms-separator">·</span> <span class="plural-form">{{plural}}</span>{{/plural}}</div>{{/genitive}}
+{{^genitive}}{{#plural}}<div class="forms"><span class="plural-form">{{plural}}</span></div>{{/plural}}{{/genitive}}
 {{#secondary_audio}}<div class="manual-audio"><audio controls preload="none" src="{{secondary_audio}}"></audio></div>{{/secondary_audio}}
+"""
+
+_ENTRY_CONTENT = _ENTRY_HEADING + _ENTRY_DETAILS
+
+_ENTRY_ANSWER = """
+<div class="translation">{{full_translation}}</div>
+{{#definition}}<div class="definition">{{definition}}</div>{{/definition}}
+{{#example_german}}
+<div class="example">
+<div class="example-german">» {{example_german}}</div>
+{{#example_translation}}<div class="example-translation">» {{example_translation}}</div>{{/example_translation}}
+</div>
+{{/example_german}}
 """
 
 CARD_TEMPLATES = [
     {
         "name": "Translation to German",
         "qfmt": """
-<div class="card-shell">
-{{#word_type}}<div class="word-type">{{word_type}}</div>{{/word_type}}
+<div class="verbform-card question-card {{word_type}}">
+<div class="entry-meta">
+{{#cefr_level}}<span>{{cefr_level}}</span><span class="meta-separator">·</span>{{/cefr_level}}
+<span>{{word_type}}</span>
+</div>
 <div class="prompt">{{full_translation}}</div>
-{{#base_translation}}<div class="subtle">{{base_translation}}</div>{{/base_translation}}
 </div>
 """,
         "afmt": """
-{{FrontSide}}
-<hr id="answer">
-<div class="answer-shell">
-<div class="word">{{german}}</div>
-{{#audio}}<div class="audio">{{audio}}</div>{{/audio}}
+<div class="verbform-card entry-card {{word_type}} {{article}}">
 """
-        + _MANUAL_AUDIO_TEMPLATE
-        + _ANSWER_DETAILS
+        + _ENTRY_CONTENT
+        + _ENTRY_ANSWER
         + """
 </div>
 """,
@@ -72,12 +79,9 @@ CARD_TEMPLATES = [
         "name": "German to Translation",
         "qfmt": """
 {{#enable_reverse}}
-<div class="card-shell">
-{{#word_type}}<div class="word-type">{{word_type}}</div>{{/word_type}}
-<div class="word">{{german}}</div>
-{{#audio}}<div class="audio">{{audio}}</div>{{/audio}}
+<div class="verbform-card entry-card {{word_type}} {{article}}">
 """
-        + _MANUAL_AUDIO_TEMPLATE
+        + _ENTRY_HEADING
         + """
 </div>
 {{/enable_reverse}}
@@ -85,12 +89,10 @@ CARD_TEMPLATES = [
         "afmt": """
 {{#enable_reverse}}
 {{FrontSide}}
-<hr id="answer">
-<div class="answer-shell">
-<div class="prompt">{{full_translation}}</div>
-{{#base_translation}}<div class="subtle">{{base_translation}}</div>{{/base_translation}}
+<div class="verbform-card answer-card {{word_type}}">
 """
-        + _ANSWER_DETAILS
+        + _ENTRY_DETAILS
+        + _ENTRY_ANSWER
         + """
 </div>
 {{/enable_reverse}}
@@ -100,66 +102,118 @@ CARD_TEMPLATES = [
 
 CARD_CSS = """
 .card {
-    background: #0f0f0f;
-    color: #f0f0f0;
-    font-family: Arial, sans-serif;
-    font-size: 18px;
-    line-height: 1.6;
+    background: #303030;
+    color: #e8e8e8;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 17px;
+    line-height: 1.45;
     text-align: center;
 }
-.card-shell, .answer-shell {
+.verbform-card {
     box-sizing: border-box;
     margin: 0 auto;
-    max-width: 720px;
-    padding: 16px;
+    max-width: 760px;
+    padding: 18px 22px 22px;
 }
-.prompt, .word {
-    color: #b4a4de;
-    font-size: 1.55em;
-    margin: 20px 0;
+.question-card {
+    min-height: 240px;
 }
-.word-type, .label, .subtle {
-    color: #6c6f93;
-    font-size: 0.9em;
-}
-.word-type {
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-}
-.panel {
-    background: #191919;
-    border-radius: 8px;
-    margin: 12px 0;
-    padding: 12px 16px;
+.entry-meta {
+    color: #999;
+    font-size: 14px;
     text-align: left;
 }
-.label {
-    margin-bottom: 4px;
+.meta-separator, .forms-separator {
+    margin: 0 5px;
+}
+.entry-word {
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 28px 0 14px;
+}
+.noun.der .entry-word .lemma {
+    color: #329dcc;
+}
+.noun.die .entry-word .lemma {
+    color: #e05259;
+}
+.noun.das .entry-word .lemma {
+    color: #66a56b;
+}
+.noun .entry-word .article {
+    color: #e8e8e8;
+}
+.verb .entry-word {
+    color: #e6a14a;
 }
 .audio {
-    margin: 12px 0;
+    display: inline-block;
+    font-size: 0.45em;
+    margin-left: 7px;
+    vertical-align: middle;
+}
+.forms {
+    color: #e2e2e2;
+    font-size: 21px;
+    font-weight: 700;
+    margin: 0 auto 18px;
+}
+.forms-separator {
+    color: #aaa;
+    font-weight: 400;
+}
+.plural-form {
+    color: #d69b4d;
+}
+.translation {
+    font-size: 19px;
+    margin: 22px auto 8px;
+    max-width: 680px;
+}
+.definition {
+    color: #999;
+    font-size: 15px;
+    font-style: italic;
+    margin: 8px auto;
+    max-width: 680px;
+}
+.example {
+    color: #aaa;
+    font-size: 15px;
+    margin: 8px auto 0;
+    max-width: 680px;
+}
+.example-german {
+    color: #ddd;
+}
+.example-translation {
+    color: #aaa;
+}
+.question-card .prompt {
+    font-size: 23px;
+    margin: 62px auto 24px;
+    max-width: 680px;
 }
 .manual-audio audio {
     display: block;
-    margin: 12px auto;
+    height: 32px;
+    margin: 8px auto 14px;
     max-width: 100%;
 }
-details summary {
-    color: #7f9cba;
-    cursor: pointer;
-}
-.detail-content {
-    padding-top: 10px;
-}
-.example-english {
-    color: #7f9cba;
-    margin-top: 6px;
-}
-hr#answer {
-    border: 0;
-    border-top: 1px solid #343434;
-    margin: 20px auto;
-    max-width: 680px;
+@media (max-width: 480px) {
+    .verbform-card {
+        padding: 16px 14px 20px;
+    }
+    .question-card {
+        min-height: 220px;
+    }
+    .entry-word {
+        font-size: 31px;
+    }
+    .forms {
+        font-size: 19px;
+    }
 }
 """
 
