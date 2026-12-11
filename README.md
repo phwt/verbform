@@ -83,7 +83,9 @@ python main.py --noun Buch --reverse --cloze
 
 The `VerbForm` note type stores scraped values in separate snake_case fields and defines translation-to-German and German-to-translation card templates. The translation fields use the language selected by `LANGUAGE`. Reverse cards are generated from the same note when `--reverse` is used. If you set `MODEL_NAME` to another note type, it must include the VerbForm fields and two card templates.
 
-The note fields include `full_translation`, `base_translation`, `german`, `base_german`, `article`, `genitive`, `plural`, `conjugations`, audio, definitions, and examples. `german` is the note type's sort field. The first audio clip uses Anki's autoplay; a second clip is available through a manual audio control. Edit card layouts in Anki's **Manage Note Types** screen; the scraper stores data only, not rendered card HTML.
+The note fields include `full_translation`, `base_translation`, `german`, `base_german`, `cefr_level`, `article`, `genitive`, `plural`, `conjugations`, audio, definitions, and examples. `german` is the note type's sort field. CEFR levels are read from Verbformen search results and shown on the card back when available. The first audio clip uses Anki's autoplay; a second clip is available through a manual audio control. Edit card layouts in Anki's **Manage Note Types** screen; the scraper stores data only, not rendered card HTML.
+
+Generated notes are tagged by word type (for example, `VerbForm::verb`) and by CEFR level when available (for example, `VerbForm::CEFR::A1`).
 
 ## Customization
 ![Card Design](https://preview.redd.it/i-made-a-small-python-tool-for-creating-german-verb-anki-v0-v5br28smbi4e1.png?width=1504&format=png&auto=webp&s=976c1ad505d3b4e3114c30689d172a22ec425574)

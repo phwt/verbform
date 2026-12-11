@@ -8,6 +8,7 @@ FIELD_NAMES = [
     "german",
     "base_german",
     "word_type",
+    "cefr_level",
     "article",
     "genitive",
     "plural",
@@ -22,7 +23,15 @@ FIELD_NAMES = [
     "enable_reverse",
 ]
 
-_ANSWER_DETAILS = """
+CEFR_FIELD_TEMPLATE = (
+    "{{#cefr_level}}<div class=\"panel\"><div class=\"label\">CEFR level</div>"
+    "{{cefr_level}}</div>{{/cefr_level}}"
+)
+
+_ANSWER_DETAILS = (
+    "\n"
+    + CEFR_FIELD_TEMPLATE
+    + """
 {{#article}}<div class="panel"><div class="label">Article</div>{{article}}</div>{{/article}}
 {{#base_german}}<div class="panel"><div class="label">Base German</div>{{base_german}}</div>{{/base_german}}
 {{#genitive}}<div class="panel"><div class="label">Genitive</div>{{genitive}}</div>{{/genitive}}
@@ -32,6 +41,7 @@ _ANSWER_DETAILS = """
 {{#definition}}<details class="panel"><summary>View definition</summary><div class="detail-content">{{definition}}</div></details>{{/definition}}
 {{#example_german}}<div class="panel"><div class="label">Example</div><div class="example-german">{{example_german}}</div>{{#example_translation}}<div class="example-english">{{example_translation}}</div>{{/example_translation}}</div>{{/example_german}}
 """
+)
 
 _MANUAL_AUDIO_TEMPLATE = """
 {{#secondary_audio}}<div class="manual-audio"><audio controls preload="none" src="{{secondary_audio}}"></audio></div>{{/secondary_audio}}
@@ -211,6 +221,7 @@ def build_note_fields(data, create_reverse=False):
         "german": german,
         "base_german": base_german,
         "word_type": word_type,
+        "cefr_level": data.get("cefr_level", ""),
         "article": article,
         "genitive": genitive,
         "plural": plural,

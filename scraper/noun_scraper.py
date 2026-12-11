@@ -2,7 +2,7 @@ import requests
 from bs4 import BeautifulSoup
 from verb_scraper import download_audio
 import os
-from scraper_utils import fetch_with_retry
+from scraper_utils import extract_cefr_level, fetch_with_retry
 
 def extract_noun_data(word, config):
     """Main function to extract noun data from verbformen.de"""
@@ -75,6 +75,7 @@ def extract_noun_data(word, config):
         else:
             print("Could not extract example and translation.")
     
+    data["cefr_level"] = extract_cefr_level(word, "noun", config)
     return data
 
 def extract_multiple_nouns(nouns, config):

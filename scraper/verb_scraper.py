@@ -1,7 +1,7 @@
 import cloudscraper
 from bs4 import BeautifulSoup
 import os
-from scraper_utils import fetch_with_retry
+from scraper_utils import extract_cefr_level, fetch_with_retry
 
 def download_audio(url, filename, media_path, base_url):
     """Helper function to download audio files"""
@@ -119,6 +119,7 @@ def extract_verb_data(word, config):
             data["example_translation"] = example_translation
         else:
             print("Could not extract example and translation.")
+    data["cefr_level"] = extract_cefr_level(normalized_word, "verb", config)
     return data
 
 def extract_multiple_verbs(verbs, config):

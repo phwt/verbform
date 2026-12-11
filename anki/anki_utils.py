@@ -9,6 +9,18 @@ from templates.card_template import (
     build_verb_cloze_text,
 )
 
+TAG_PREFIX = "VerbForm"
+CEFR_LEVELS = {"A1", "A2", "B1", "B2", "C1", "C2"}
+
+
+def _add_note_tags(note, data):
+    note.add_tag(f"{TAG_PREFIX}::{data['type']}")
+
+    cefr_level = data.get("cefr_level", "").strip().upper()
+    if cefr_level in CEFR_LEVELS:
+        note.add_tag(f"{TAG_PREFIX}::CEFR::{cefr_level}")
+
+
 def _get_or_create_model(col, model_name):
     model = col.models.by_name(model_name)
     if model:
@@ -51,7 +63,7 @@ def _add_verbform_note(col, model, deck_id, data, config):
     ).items():
         note[field_name] = value
 
-    note.add_tag(f"#Deutsch::{data['type']}")
+    _add_note_tags(note, data)
     col.add_note(note, deck_id)
 
 
@@ -74,7 +86,7 @@ def _add_cloze_note(col, deck_id, data):
     else:
         note["Text"] = build_noun_cloze_text(data)
     note["Back Extra"] = build_cloze_extra(data, data["type"])
-    note.add_tag(f"#Deutsch::{data['type']}")
+    _add_note_tags(note, data)
     col.add_note(note, deck_id)
 
 

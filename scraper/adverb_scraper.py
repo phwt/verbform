@@ -1,7 +1,7 @@
 import requests
 from bs4 import BeautifulSoup
 import os
-from scraper_utils import fetch_with_retry
+from scraper_utils import extract_cefr_level, fetch_with_retry
 
 def extract_adverb_data(word, config):
     """Main function to extract adverb data from verben.de"""
@@ -45,6 +45,7 @@ def extract_adverb_data(word, config):
         example_translation = example_block.get_text().strip()
         data["example_adverb_translation"] = example_translation
 
+    data["cefr_level"] = extract_cefr_level(word, "adverb", config)
     return data
 
 def extract_multiple_adverbs(adverbs, config):

@@ -1,7 +1,8 @@
 import time
 import random
 import cloudscraper
-from urllib.parse import urlparse
+from bs4 import BeautifulSoup
+from urllib.parse import urlencode, urlparse
 
 
 # Session cache to reuse cloudscraper sessions across requests
@@ -81,3 +82,46 @@ def fetch_with_retry(url, headers, config, max_retries=3, base_delay=2):
             return None, f"Request error: {str(e)}"
 
     return None, "Max retries exceeded"
+
+
+def extract_cefr_level(word, word_type, config):
+    """Find a word's CEFR level in Verbformen's dictionary search results."""
+    result_ids = {
+        "verb": "vStckInfverb:",
+        "noun": "vStckInfsubstantiv:",
+        "adjective": "vStckInfadjektiv:",
+        "adverb": "vStckInfadverb:",
+    }
+    if word_type not in result_ids:
+        raise ValueError(f"Unsupported word type for CEFR lookup: {word_type}")
+
+    url = f"{config.BASE_URL}/suche/?{urlencode({'w': word})}"
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) "
+            "Chrome/120.0.0.0 Safari/537.36"
+        )
+    }
+    response, error = fetch_with_retry(url, headers, config)
+    if error:
+        print(f"Warning: Could not fetch CEFR level for '{word}': {error}")
+        return ""
+
+    expected_prefix = result_ids[word_type]
+    soup = BeautifulSoup(response.text, "html.parser")
+    for result in soup.select("div.bTrf"):
+        entry = next(
+            (
+                tag
+                for tag in result.find_all(id=True)
+                if tag["id"].startswith(expected_prefix)
+                and tag["id"][len(expected_prefix):].casefold() == word.casefold()
+            ),
+            None,
+        )
+        if entry:
+            level = result.select_one(".bZrt")
+            return level.get_text(strip=True) if level else ""
+
+    return ""
