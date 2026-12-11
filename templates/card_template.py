@@ -1,290 +1,298 @@
-def get_verb_front_template(data, colors):
-    return f"""
-    <div style="font-size: 24px; text-align: center; color: {colors['purple']}; margin: 20px 0; background: {colors['bg']};">
-        {data.get('translation', '')}
-    </div>
-    """
-
-def get_verb_front_template_reverse(data, colors):
-    return f"""
-    <div style="font-size: 24px; text-align: center; color: {colors['purple']}; margin: 20px 0; background: {colors['bg']};">
-        {data.get('verb', '')} {data.get('audio_infinitive', '')}
-    </div>
-    """
-
-def get_verb_back_template(data, colors):
-    return f"""
-    <div style="font-family: Arial; line-height: 1.6; padding: 15px; background: {colors['bg']}; color: {colors['fg']};">
-        <div style="font-size: 28px; color: {colors['purple']}; text-align: center; margin-bottom: 20px;">
-            {data.get('verb', '')} {data.get('audio_infinitive', '')}
-        </div>
-        
-        <div style="background: {colors['bg_highlight']}; padding: 10px; border-radius: 5px; margin: 10px 0;">
-            <div style="color: {colors['gray']};">Conjugations:</div>
-            {data.get('conjugations', '')} {data.get('audio_conjugations', '')}
-        </div>
-        
-        <details style="margin: 10px 0; background: {colors['bg_highlight']}; padding: 10px; border-radius: 5px;">
-            <summary style="color: {colors['blue']}; cursor: pointer;">View definition</summary>
-            <div style="padding: 10px 0;">
-                {data.get('definition', '')}
-            </div>
-        </details>
-        
-        <div style="background: {colors['bg_highlight']}; padding: 10px; border-radius: 5px; margin: 10px 0;">
-            <div style="color: {colors['gray']};">Example:</div>
-            <div style="margin: 5px 0; color: {colors['fg']};">{data.get('example', '')}</div>
-            <div style="color: {colors['blue']}; margin-top: 5px;">{data.get('example_translation', '')}</div>
-        </div>
-    </div>
-    """
-
-def get_verb_back_template_reverse(data, colors):
-    return f"""
-    <div style="font-family: Arial; line-height: 1.6; padding: 15px; background: {colors['bg']}; color: {colors['fg']};">
-        <div style="font-size: 28px; color: {colors['purple']}; text-align: center; margin-bottom: 20px;">
-            {data.get('translation', '')}
-        </div>
-        
-        <div style="background: {colors['bg_highlight']}; padding: 10px; border-radius: 5px; margin: 10px 0;">
-            <div style="color: {colors['gray']};">Conjugations:</div>
-            {data.get('conjugations', '')} {data.get('audio_conjugations', '')}
-        </div>
-        
-        <details style="margin: 10px 0; background: {colors['bg_highlight']}; padding: 10px; border-radius: 5px;">
-            <summary style="color: {colors['blue']}; cursor: pointer;">View definition</summary>
-            <div style="padding: 10px 0;">
-                {data.get('definition', '')}
-            </div>
-        </details>
-        
-        <div style="background: {colors['bg_highlight']}; padding: 10px; border-radius: 5px; margin: 10px 0;">
-            <div style="color: {colors['gray']};">Example:</div>
-            <div style="margin: 5px 0; color: {colors['fg']};">{data.get('example', '')}</div>
-            <div style="color: {colors['blue']}; margin-top: 5px;">{data.get('example_translation', '')}</div>
-        </div>
-    </div>
-    """
-
-def get_verb_template_cloze(data, colors):
-    # Create a 3-part cloze card: (1) hide 3rd person Präsens conjugation (2) hide 3rd person Präteritum conjugation (3) hide past Partzip
-    conjugation = data.get('conjugations', '')
-    conjugation_explode = conjugation.split()
-    verb = data["verb"].replace('·', '') # Remove separator within compound verb
-    if "·" not in data["verb"]:
-        pras3 = conjugation_explode[0]
-        prat3 = conjugation_explode[2]
-        hatist = conjugation_explode[4]
-        part = conjugation_explode[5]
-    else: # Compound verb
-        pras3 = conjugation_explode[0] + " " + conjugation_explode[1]
-        prat3 = conjugation_explode[3] + " " + conjugation_explode[4]
-        hatist = conjugation_explode[6]
-        part = conjugation_explode[7]
-
-    clozeStr = "{{c1::Es " + str(pras3) + "::Präsens}} | {{c2::Es " + str(prat3) + "::Präteritum}} | {{c3::Es " + str(hatist) + " " + str(part) + "::Partzip}} "
-
-    return f"""
-    <div style="font-family: Arial; line-height: 1.6; padding: 15px; background: {colors['bg']}; color: {colors['fg']};">
-        <div style="font-size: 28px; color: {colors['purple']}; text-align: center; margin-bottom: 20px;">
-            {verb}
-        </div>
-        
-        <div style="font-size: 28px; color: {colors['purple']}; text-align: center; margin-bottom: 20px;">
-            {data.get('translation', '')}
-        </div>
-
-        <div style="background: {colors['bg_highlight']}; padding: 10px; border-radius: 5px; margin: 10px 0;">
-            <div style="color: {colors['gray']};">Conjugations:</div>
-            {clozeStr}
-        </div>
-        
-        <details style="margin: 10px 0; background: {colors['bg_highlight']}; padding: 10px; border-radius: 5px;">
-            <summary style="color: {colors['blue']}; cursor: pointer;">View definition</summary>
-            <div style="padding: 10px 0;">
-                {data.get('definition', '')}
-            </div>
-        </details>
-        
-        <div style="background: {colors['bg_highlight']}; padding: 10px; border-radius: 5px; margin: 10px 0;">
-            <div style="color: {colors['gray']};">Example:</div>
-            <div style="margin: 5px 0; color: {colors['fg']};">{data.get('example', '')}</div>
-            <div style="color: {colors['blue']}; margin-top: 5px;">{data.get('example_translation', '')}</div>
-        </div>
-    </div>
-    """
-
-def get_noun_front_template(data, colors):
-    return f"""
-    <div style="font-size: 24px; text-align: center; color: {colors['purple']}; margin: 20px 0; background: {colors['bg']};">
-        {data.get('translation_noun', '')}
-    </div>
-    """
-
-def get_noun_front_template_reverse(data, colors):
-    return f"""
-    <div style="font-size: 24px; text-align: center; color: {colors['purple']}; margin: 20px 0; background: {colors['bg']};">
-        {data.get('noun', '')} {data.get('audio_noun', '')}
-    </div>
-    """
-
-def get_noun_back_template(data, colors):
-    return f"""
-    <div style="font-family: Arial; line-height: 1.6; padding: 15px; background: {colors['bg']}; color: {colors['fg']};">
-        <div style="font-size: 28px; color: {colors['purple']}; text-align: center; margin-bottom: 20px;">
-            {data.get('noun', '')} {data.get('audio_noun', '')}
-        </div>
-        
-        <div style="background: {colors['bg_highlight']}; padding: 10px; border-radius: 5px; margin: 10px 0;">
-            <div style="color: {colors['gray']};">Genitive and Plural:</div>
-            {data.get('stem', '')} {data.get('audio_stem', '')}
-        </div>
-
-        <details style="margin: 10px 0; background: {colors['bg_highlight']}; padding: 10px; border-radius: 5px;">
-            <summary style="color: {colors['blue']}; cursor: pointer;">View definition</summary>
-            <div style="padding: 10px 0;">
-                {data.get('definition_noun', '')}
-            </div>
-        </details>
-        
-        <div style="background: {colors['bg_highlight']}; padding: 10px; border-radius: 5px; margin: 10px 0;">
-            <div style="color: {colors['gray']};">Example:</div>
-            <div style="margin: 5px 0; color: {colors['fg']};">{data.get('example_noun', '')}</div>
-            <div style="color: {colors['blue']}; margin-top: 5px;">{data.get('example_noun_translation', '')}</div>
-        </div>
-    </div>
-    """
-
-def get_noun_back_template_reverse(data, colors):
-    return f"""
-    <div style="font-family: Arial; line-height: 1.6; padding: 15px; background: {colors['bg']}; color: {colors['fg']};">
-        <div style="font-size: 28px; color: {colors['purple']}; text-align: center; margin-bottom: 20px;">
-            {data.get('translation_noun', '')}
-        </div>
-        
-        <div style="background: {colors['bg_highlight']}; padding: 10px; border-radius: 5px; margin: 10px 0;">
-            <div style="color: {colors['gray']};">Genitive and Plural:</div>
-            {data.get('stem', '')} {data.get('audio_stem', '')}
-        </div>
-
-        <details style="margin: 10px 0; background: {colors['bg_highlight']}; padding: 10px; border-radius: 5px;">
-            <summary style="color: {colors['blue']}; cursor: pointer;">View definition</summary>
-            <div style="padding: 10px 0;">
-                {data.get('definition_noun', '')}
-            </div>
-        </details>
-        
-        <div style="background: {colors['bg_highlight']}; padding: 10px; border-radius: 5px; margin: 10px 0;">
-            <div style="color: {colors['gray']};">Example:</div>
-            <div style="margin: 5px 0; color: {colors['fg']};">{data.get('example_noun', '')}</div>
-            <div style="color: {colors['blue']}; margin-top: 5px;">{data.get('example_noun_translation', '')}</div>
-        </div>
-    </div>
-    """
-
-def get_noun_template_cloze(data, colors):
-    # Create a 3-part cloze card: (1) hide der/die/das (2) hide genitive form (3) hide plural form
-    noun = data.get('noun', '')
-    declension = data.get('stem', '')
-    noun_explode = noun.split()
-    declension_explode = declension.split()
-    pronoun = noun_explode[0]
-    word = noun_explode[1]
-    genitive = declension_explode[0]
-    plural = declension_explode[2]
-    genitive_pronoun = 'des'
-
-    if (pronoun == 'die'):
-        genitive_pronoun = 'der'
-
-    clozeStr1 = "{{c1::" + str(pronoun) + "::der/die/das}} " + str(word)
-    clozeStr2 = "{{c2::" + str(genitive_pronoun) + " " + str(genitive) + "::genitive}} {{c3::die " + str(plural) + "::plural}}"
+import re
+from urllib.parse import quote
 
 
-    return f"""
-    <div style="font-family: Arial; line-height: 1.6; padding: 15px; background: {colors['bg']}; color: {colors['fg']};">
-        <div style="font-size: 28px; color: {colors['purple']}; text-align: center; margin-bottom: 20px;">
-            {clozeStr1}
-        </div>
+FIELD_NAMES = [
+    "full_translation",
+    "base_translation",
+    "german",
+    "base_german",
+    "word_type",
+    "article",
+    "genitive",
+    "plural",
+    "declension",
+    "conjugations",
+    "audio",
+    "secondary_audio",
+    "secondary_audio_reference",
+    "definition",
+    "example_german",
+    "example_translation",
+    "enable_reverse",
+]
 
-        <div style="font-size: 28px; color: {colors['purple']}; text-align: center; margin-bottom: 20px;">
-            {data.get('translation_noun', '')}
-        </div>
-        
-        <div style="background: {colors['bg_highlight']}; padding: 10px; border-radius: 5px; margin: 10px 0;">
-            <div style="color: {colors['gray']};">Plural:</div>
-            {clozeStr2}
-        </div>
+_ANSWER_DETAILS = """
+{{#article}}<div class="panel"><div class="label">Article</div>{{article}}</div>{{/article}}
+{{#base_german}}<div class="panel"><div class="label">Base German</div>{{base_german}}</div>{{/base_german}}
+{{#genitive}}<div class="panel"><div class="label">Genitive</div>{{genitive}}</div>{{/genitive}}
+{{#plural}}<div class="panel"><div class="label">Plural</div>{{plural}}</div>{{/plural}}
+{{#declension}}<div class="panel"><div class="label">Declension</div>{{declension}}</div>{{/declension}}
+{{#conjugations}}<div class="panel"><div class="label">Conjugations</div>{{conjugations}}</div>{{/conjugations}}
+{{#definition}}<details class="panel"><summary>View definition</summary><div class="detail-content">{{definition}}</div></details>{{/definition}}
+{{#example_german}}<div class="panel"><div class="label">Example</div><div class="example-german">{{example_german}}</div>{{#example_translation}}<div class="example-english">{{example_translation}}</div>{{/example_translation}}</div>{{/example_german}}
+"""
 
-        <details style="margin: 10px 0; background: {colors['bg_highlight']}; padding: 10px; border-radius: 5px;">
-            <summary style="color: {colors['blue']}; cursor: pointer;">View definition</summary>
-            <div style="padding: 10px 0;">
-                {data.get('definition_noun', '')}
-            </div>
-        </details>
-        
-        <div style="background: {colors['bg_highlight']}; padding: 10px; border-radius: 5px; margin: 10px 0;">
-            <div style="color: {colors['gray']};">Example:</div>
-            <div style="margin: 5px 0; color: {colors['fg']};">{data.get('example_noun', '')}</div>
-            <div style="color: {colors['blue']}; margin-top: 5px;">{data.get('example_noun_translation', '')}</div>
-        </div>
-    </div>
-    """
+_MANUAL_AUDIO_TEMPLATE = """
+{{#secondary_audio}}<div class="manual-audio"><audio controls preload="none" src="{{secondary_audio}}"></audio></div>{{/secondary_audio}}
+"""
 
-def get_adverb_front_template(data, colors):
-    return f"""
-    <div style="font-size: 24px; text-align: center; color: {colors['purple']}; margin: 20px 0; background: {colors['bg']};">
-        {data.get('adverb', '')}
-    </div>
-    """
+CARD_TEMPLATES = [
+    {
+        "name": "Translation to German",
+        "qfmt": """
+<div class="card-shell">
+{{#word_type}}<div class="word-type">{{word_type}}</div>{{/word_type}}
+<div class="prompt">{{full_translation}}</div>
+{{#base_translation}}<div class="subtle">{{base_translation}}</div>{{/base_translation}}
+</div>
+""",
+        "afmt": """
+{{FrontSide}}
+<hr id="answer">
+<div class="answer-shell">
+<div class="word">{{german}}</div>
+{{#audio}}<div class="audio">{{audio}}</div>{{/audio}}
+"""
+        + _MANUAL_AUDIO_TEMPLATE
+        + _ANSWER_DETAILS
+        + """
+</div>
+""",
+    },
+    {
+        "name": "German to Translation",
+        "qfmt": """
+{{#enable_reverse}}
+<div class="card-shell">
+{{#word_type}}<div class="word-type">{{word_type}}</div>{{/word_type}}
+<div class="word">{{german}}</div>
+{{#audio}}<div class="audio">{{audio}}</div>{{/audio}}
+"""
+        + _MANUAL_AUDIO_TEMPLATE
+        + """
+</div>
+{{/enable_reverse}}
+""",
+        "afmt": """
+{{#enable_reverse}}
+{{FrontSide}}
+<hr id="answer">
+<div class="answer-shell">
+<div class="prompt">{{full_translation}}</div>
+{{#base_translation}}<div class="subtle">{{base_translation}}</div>{{/base_translation}}
+"""
+        + _ANSWER_DETAILS
+        + """
+</div>
+{{/enable_reverse}}
+""",
+    },
+]
 
-def get_adverb_back_template(data, colors):
-    return f"""
-    <div style="font-family: Arial; line-height: 1.6; padding: 15px; background: {colors['bg']}; color: {colors['fg']};">
-        <div style="font-size: 28px; color: {colors['purple']}; text-align: center; margin-bottom: 20px;">
-            {data.get('translation_adverb', '')}
-        </div>
+CARD_CSS = """
+.card {
+    background: #0f0f0f;
+    color: #f0f0f0;
+    font-family: Arial, sans-serif;
+    font-size: 18px;
+    line-height: 1.6;
+    text-align: center;
+}
+.card-shell, .answer-shell {
+    box-sizing: border-box;
+    margin: 0 auto;
+    max-width: 720px;
+    padding: 16px;
+}
+.prompt, .word {
+    color: #b4a4de;
+    font-size: 1.55em;
+    margin: 20px 0;
+}
+.word-type, .label, .subtle {
+    color: #6c6f93;
+    font-size: 0.9em;
+}
+.word-type {
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+.panel {
+    background: #191919;
+    border-radius: 8px;
+    margin: 12px 0;
+    padding: 12px 16px;
+    text-align: left;
+}
+.label {
+    margin-bottom: 4px;
+}
+.audio {
+    margin: 12px 0;
+}
+.manual-audio audio {
+    display: block;
+    margin: 12px auto;
+    max-width: 100%;
+}
+details summary {
+    color: #7f9cba;
+    cursor: pointer;
+}
+.detail-content {
+    padding-top: 10px;
+}
+.example-english {
+    color: #7f9cba;
+    margin-top: 6px;
+}
+hr#answer {
+    border: 0;
+    border-top: 1px solid #343434;
+    margin: 20px auto;
+    max-width: 680px;
+}
+"""
 
-        <details style="margin: 10px 0; background: {colors['bg_highlight']}; padding: 10px; border-radius: 5px;">
-            <summary style="color: {colors['blue']}; cursor: pointer;">View definition</summary>
-            <div style="padding: 10px 0;">
-                {data.get('definition_adverb', '')}
-            </div>
-        </details>
-        
-        <div style="background: {colors['bg_highlight']}; padding: 10px; border-radius: 5px; margin: 10px 0;">
-            <div style="color: {colors['gray']};">Example:</div>
-            <div style="margin: 5px 0; color: {colors['fg']};">{data.get('example_adverb', '')}</div>
-            <div style="color: {colors['blue']}; margin-top: 5px;">{data.get('example_adverb_translation', '')}</div>
-        </div>
-    </div>
-    """
+_WORD_KEYS = {
+    "verb": "verb",
+    "noun": "noun",
+    "adverb": "adverb",
+    "adjective": "adjective",
+}
+_TRANSLATION_KEYS = {
+    "verb": "translation",
+    "noun": "translation_noun",
+    "adverb": "translation_adverb",
+    "adjective": "translation_adjective",
+}
+_DEFINITION_KEYS = {
+    "verb": "definition",
+    "noun": "definition_noun",
+    "adverb": "definition_adverb",
+    "adjective": "definition_adjective",
+}
+_EXAMPLE_KEYS = {
+    "verb": ("example", "example_translation"),
+    "noun": ("example_noun", "example_noun_translation"),
+    "adverb": ("example_adverb", "example_adverb_translation"),
+    "adjective": ("example_adjective", "example_adjective_translation"),
+}
+_AUDIO_KEYS = (
+    "audio_infinitive",
+    "audio_conjugations",
+    "audio_noun",
+    "audio_stem",
+    "audio_adjective",
+)
+_SOUND_TAG_RE = re.compile(r"\[sound:[^\]]+\]")
 
-def get_adjective_front_template(data, colors):
-    return f"""
-    <div style="font-size: 24px; text-align: center; color: {colors['purple']}; margin: 20px 0; background: {colors['bg']};">
-        {data.get('adjective', '')} {data.get('audio_adjective', '')}
-    </div>
-    """
 
-def get_adjective_back_template(data, colors):
-    return f"""
-    <div style="font-family: Arial; line-height: 1.6; padding: 15px; background: {colors['bg']}; color: {colors['fg']};">
-        <div style="font-size: 28px; color: {colors['purple']}; text-align: center; margin-bottom: 20px;">
-            {data.get('translation_adjective', '')}
-        </div>
+def build_note_fields(data, create_reverse=False):
+    word_type = data["type"]
+    german = data.get(_WORD_KEYS[word_type], "")
+    english = data.get(_TRANSLATION_KEYS[word_type], "")
+    example_german_key, example_english_key = _EXAMPLE_KEYS[word_type]
+    article, base_german = _split_article(german) if word_type == "noun" else ("", german)
+    genitive, plural = _split_declension(data.get("stem", ""))
+    audio_clips = [
+        sound_tag
+        for key in _AUDIO_KEYS
+        for sound_tag in _SOUND_TAG_RE.findall(data.get(key, ""))
+    ]
+    if len(audio_clips) > 2:
+        raise ValueError("VerbForm cards support at most two audio clips per entry.")
+    secondary_audio = audio_clips[1] if len(audio_clips) > 1 else ""
 
-        <details style="margin: 10px 0; background: {colors['bg_highlight']}; padding: 10px; border-radius: 5px;">
-            <summary style="color: {colors['blue']}; cursor: pointer;">View definition</summary>
-            <div style="padding: 10px 0;">
-                {data.get('definition_adjective', '')}
-            </div>
-        </details>
-        
-        <div style="background: {colors['bg_highlight']}; padding: 10px; border-radius: 5px; margin: 10px 0;">
-            <div style="color: {colors['gray']};">Example:</div>
-            <div style="margin: 5px 0; color: {colors['fg']};">{data.get('example_adjective', '')}</div>
-            <div style="color: {colors['blue']}; margin-top: 5px;">{data.get('example_adjective_translation', '')}</div>
-        </div>
-    </div>
-    """
+    return {
+        "full_translation": english,
+        "base_translation": english.split(",", 1)[0].strip(),
+        "german": german,
+        "base_german": base_german,
+        "word_type": word_type,
+        "article": article,
+        "genitive": genitive,
+        "plural": plural,
+        "declension": data.get("stem", ""),
+        "conjugations": data.get("conjugations", ""),
+        "audio": audio_clips[0] if audio_clips else "",
+        "secondary_audio": _sound_filename(secondary_audio),
+        "secondary_audio_reference": secondary_audio,
+        "definition": data.get(_DEFINITION_KEYS[word_type], ""),
+        "example_german": data.get(example_german_key, ""),
+        "example_translation": data.get(example_english_key, ""),
+        "enable_reverse": "yes" if create_reverse else "",
+    }
+
+
+def build_verb_cloze_text(data):
+    conjugations = data.get("conjugations", "").split()
+    if "·" in data.get("verb", ""):
+        present = " ".join(conjugations[0:2])
+        past = " ".join(conjugations[3:5])
+        auxiliary, participle = conjugations[6:8]
+    else:
+        present, past, auxiliary, participle = (
+            conjugations[0],
+            conjugations[2],
+            conjugations[4],
+            conjugations[5],
+        )
+
+    return (
+        f"{data.get('verb', '').replace('·', '')}\n"
+        f"{data.get('translation', '')}\n"
+        f"{{{{c1::Es {present}::Präsens}}}} | "
+        f"{{{{c2::Es {past}::Präteritum}}}} | "
+        f"{{{{c3::Es {auxiliary} {participle}::Partzip}}}}"
+    )
+
+
+def build_noun_cloze_text(data):
+    article, word = _split_article(data.get("noun", ""))
+    genitive, plural = _split_declension(data.get("stem", ""))
+    genitive_article = "der" if article == "die" else "des"
+    genitive_form = genitive.split(" ", 1)[-1] if " " in genitive else genitive
+    plural_form = plural[4:] if plural.startswith("die ") else plural
+
+    return (
+        f"{{{{c1::{article}::der/die/das}}}} {word}\n"
+        f"{data.get('translation_noun', '')}\n"
+        f"{{{{c2::{genitive_article} {genitive_form}::genitive}}}} "
+        f"{{{{c3::die {plural_form}::plural}}}}"
+    )
+
+
+def build_cloze_extra(data, word_type):
+    _, example_translation_key = _EXAMPLE_KEYS[word_type]
+    example_key, _ = _EXAMPLE_KEYS[word_type]
+    values = (
+        data.get(_DEFINITION_KEYS[word_type], ""),
+        data.get(example_key, ""),
+        data.get(example_translation_key, ""),
+    )
+    return "\n".join(value for value in values if value)
+
+
+def _split_article(noun):
+    first, separator, remainder = noun.partition(" ")
+    if first in {"der", "die", "das"} and separator:
+        return first, remainder
+    return "", noun
+
+
+def _split_declension(stem):
+    if not stem:
+        return "", ""
+    genitive, separator, plural = stem.partition(",")
+    return genitive.strip(), plural.strip() if separator else ""
+
+
+def _sound_filename(sound):
+    if not sound:
+        return ""
+    prefix = "[sound:"
+    if not sound.startswith(prefix) or not sound.endswith("]"):
+        raise ValueError(f"Invalid Anki audio reference: {sound!r}")
+    return quote(sound[len(prefix):-1], safe="")

@@ -1,82 +1,92 @@
 from anki.collection import Collection
-from templates.card_template import *
+from templates.card_template import (
+    CARD_CSS,
+    CARD_TEMPLATES,
+    FIELD_NAMES,
+    build_cloze_extra,
+    build_note_fields,
+    build_noun_cloze_text,
+    build_verb_cloze_text,
+)
+
+def _get_or_create_model(col, model_name):
+    model = col.models.by_name(model_name)
+    if model:
+        field_names = col.models.field_names(model)
+        missing_fields = set(FIELD_NAMES) - set(field_names)
+        if missing_fields or len(model["tmpls"]) < 2:
+            missing = ", ".join(sorted(missing_fields))
+            detail = f" Missing fields: {missing}." if missing else ""
+            raise ValueError(
+                f"Anki note type '{model_name}' must have the VerbForm fields "
+                f"and two card templates.{detail}"
+            )
+
+        german_sort_index = field_names.index("german")
+        if model["sortf"] != german_sort_index:
+            col.models.set_sort_index(model, german_sort_index)
+            col.models.save(model)
+        return model
+
+    model = col.models.new(model_name)
+    for field_name in FIELD_NAMES:
+        col.models.add_field(model, col.models.new_field(field_name))
+    col.models.set_sort_index(model, FIELD_NAMES.index("german"))
+
+    for template_definition in CARD_TEMPLATES:
+        template = col.models.new_template(template_definition["name"])
+        template["qfmt"] = template_definition["qfmt"]
+        template["afmt"] = template_definition["afmt"]
+        col.models.add_template(model, template)
+
+    model["css"] = CARD_CSS
+    col.models.add(model)
+    return col.models.by_name(model_name)
+
+
+def _add_verbform_note(col, model, deck_id, data, config):
+    note = col.new_note(model)
+    for field_name, value in build_note_fields(
+        data, create_reverse=config.CREATE_REVERSE
+    ).items():
+        note[field_name] = value
+
+    note.add_tag(f"#Deutsch::{data['type']}")
+    col.add_note(note, deck_id)
+
+
+def _add_cloze_note(col, deck_id, data):
+    if data["type"] not in {"verb", "noun"}:
+        return
+
+    model = col.models.by_name("Cloze")
+    if not model:
+        print("Error: Model 'Cloze' not found.")
+        return
+
+    field_names = set(col.models.field_names(model))
+    if not {"Text", "Back Extra"}.issubset(field_names):
+        raise ValueError("Anki's Cloze note type must include Text and Back Extra.")
+
+    note = col.new_note(model)
+    if data["type"] == "verb":
+        note["Text"] = build_verb_cloze_text(data)
+    else:
+        note["Text"] = build_noun_cloze_text(data)
+    note["Back Extra"] = build_cloze_extra(data, data["type"])
+    note.add_tag(f"#Deutsch::{data['type']}")
+    col.add_note(note, deck_id)
+
 
 def add_card_to_anki(data, config):
     col = Collection(config.ANKI_COLLECTION_PATH)
-    
-    deck_id = col.decks.id(config.DECK_NAME)
-    col.decks.select(deck_id)
-    
-    model = col.models.by_name(config.MODEL_NAME)
-    if not model:
-        print(f"Error: Model '{config.MODEL_NAME}' not found.")
+    try:
+        deck_id = col.decks.id(config.DECK_NAME)
+        col.decks.select(deck_id)
+        model = _get_or_create_model(col, config.MODEL_NAME)
+
+        _add_verbform_note(col, model, deck_id, data, config)
+        if config.CREATE_CLOZE:
+            _add_cloze_note(col, deck_id, data)
+    finally:
         col.close()
-        return
-    
-    note = col.new_note(model)
-    note.deck_id = deck_id
-
-    if data['type'] == 'verb':
-        front_template = get_verb_front_template(data, config.COLORS)
-        back_template = get_verb_back_template(data, config.COLORS)
-        note.add_tag('#Deutsch::verb');
-    elif data['type'] == 'noun':
-        front_template = get_noun_front_template(data, config.COLORS)
-        back_template = get_noun_back_template(data, config.COLORS)
-        note.add_tag('#Deutsch::noun');
-    elif data['type'] == 'adverb':
-        front_template = get_adverb_front_template(data, config.COLORS)
-        back_template = get_adverb_back_template(data, config.COLORS)
-        note.add_tag('#Deutsch::adverb');
-    elif data['type'] == 'adjective':
-        front_template = get_adjective_front_template(data, config.COLORS)
-        back_template = get_adjective_back_template(data, config.COLORS)
-        note.add_tag('#Deutsch::adjective');
-
-    note.fields[0] = front_template
-    note.fields[1] = back_template
-
-    col.add_note(note, deck_id)
-
-    if config.CREATE_REVERSE:
-        if data['type'] == 'verb' or data['type'] == 'noun':
-            note = col.new_note(model)
-            note.deck_id = deck_id
-
-            if data['type'] == 'verb':
-                front_template = get_verb_front_template_reverse(data, config.COLORS)
-                back_template = get_verb_back_template_reverse(data, config.COLORS)
-                note.add_tag('#Deutsch::verb');
-            elif data['type'] == 'noun':
-                front_template = get_noun_front_template_reverse(data, config.COLORS)
-                back_template = get_noun_back_template_reverse(data, config.COLORS)
-                note.add_tag('#Deutsch::noun');
-
-            note.fields[0] = front_template
-            note.fields[1] = back_template
-
-            col.add_note(note, deck_id)
-
-    if config.CREATE_CLOZE:
-        if data['type'] == 'verb' or data['type'] == 'noun':
-            model = col.models.by_name("Cloze")
-            if not model:
-                print(f"Error: Model 'Cloze' not found.")
-                col.close()
-                return
-            
-            note = col.new_note(model)
-            note.deck_id = deck_id
-
-            if data['type'] == 'verb':
-                front_template = get_verb_template_cloze(data, config.COLORS)
-                note.add_tag('#Deutsch::verb');
-            elif data['type'] == 'noun':
-                front_template = get_noun_template_cloze(data, config.COLORS)
-                note.add_tag('#Deutsch::noun');
-
-            note.fields[0] = front_template
-
-            col.add_note(note, deck_id)
-    
-    col.close()

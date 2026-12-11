@@ -28,7 +28,7 @@ Before running the script, edit `config.py` to match your system settings.
 | `ANKI_COLLECTION_PATH` | Path to your `.anki2` collection file. |
 | `ANKI_MEDIA_PATH` | Path to your Anki media folder. |
 | `DECK_NAME` | Target deck name. If it does not exist, it will be created. |
-| `MODEL_NAME` | Note type (e.g., "Basic", "Básico", "Basique"). Must match your Anki localization. |
+| `MODEL_NAME` | Anki note type used for generated entries. Defaults to `VerbForm`; the tool creates it if missing. |
 | `LANGUAGE` | Target language code for translations (e.g., `'en'`, `'es'`, `'fr'`). |
 
 > **Note:** Consult the [Anki Manual](https://docs.ankiweb.net/files.html) to locate your file paths.
@@ -68,7 +68,7 @@ python main.py --adverb gern
 
 You can combine flags to generate additional card types.
 
-  * `--reverse`: Creates a card with the front and back flipped.
+  * `--reverse`: Enables the reverse card template on the same note, so Anki creates a second card.
   * `--cloze`: Generates cloze deletion cards based on the word type:
       * **Verbs:** Clozes for 3rd person Präsens, 3rd person Präteritum, and Past Participle.
       * **Nouns:** Clozes for Article (der/die/das), Genitive case, and Plural form.
@@ -79,10 +79,16 @@ You can combine flags to generate additional card types.
 python main.py --noun Buch --reverse --cloze
 ```
 
+## Anki note type
+
+The `VerbForm` note type stores scraped values in separate snake_case fields and defines translation-to-German and German-to-translation card templates. The translation fields use the language selected by `LANGUAGE`. Reverse cards are generated from the same note when `--reverse` is used. If you set `MODEL_NAME` to another note type, it must include the VerbForm fields and two card templates.
+
+The note fields include `full_translation`, `base_translation`, `german`, `base_german`, `article`, `genitive`, `plural`, `conjugations`, audio, definitions, and examples. `german` is the note type's sort field. The first audio clip uses Anki's autoplay; a second clip is available through a manual audio control. Edit card layouts in Anki's **Manage Note Types** screen; the scraper stores data only, not rendered card HTML.
+
 ## Customization
 ![Card Design](https://preview.redd.it/i-made-a-small-python-tool-for-creating-german-verb-anki-v0-v5br28smbi4e1.png?width=1504&format=png&auto=webp&s=976c1ad505d3b4e3114c30689d172a22ec425574)
-  * **Logic:** Edit `config.py` to change theme colors and language settings.
-  * **Design:** Edit `card_template.py` to modify the HTML/CSS structure of the cards.
+  * **Logic:** Edit `config.py` to change language settings.
+  * **Design:** Edit card templates in Anki's **Manage Note Types** screen.
 
 ## Contributing
 

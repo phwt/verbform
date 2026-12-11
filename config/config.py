@@ -6,7 +6,7 @@ ANKI_MEDIA_PATH = os.path.expanduser("~/Library/Application Support/Anki2/User 1
 
 # Anki configuration
 DECK_NAME = "Deutsch"
-MODEL_NAME = "Basic"
+MODEL_NAME = "VerbForm"
 
 # Language settings
 LANGUAGE = "en"  # Change this to your desired language (fr, es, en, etc.)
@@ -17,16 +17,6 @@ ALT_BASE_URL = "https://verben.de"
 GITHUB_URL = "https://github.com/kmoragap/verbform"
 WIKI_URL = f"{GITHUB_URL}/wiki"
 ISSUES_URL = f"{GITHUB_URL}/issues"
-
-# Theme colors
-COLORS = {
-    "bg": "#0f0f0f",
-    "fg": "#f0f0f0",
-    "gray": "#6c6f93",
-    "blue": "#7f9cba",
-    "purple": "#b4a4de",
-    "bg_highlight": "#191919",
-}
 
 # Deck options
 CREATE_REVERSE = False
