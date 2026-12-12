@@ -18,7 +18,7 @@ def _add_note_tags(note, data):
 
     cefr_level = data.get("cefr_level", "").strip().upper()
     if cefr_level in CEFR_LEVELS:
-        note.add_tag(f"{TAG_PREFIX}::CEFR::{cefr_level}")
+        note.add_tag(f"{TAG_PREFIX}::{cefr_level}")
 
 
 def _get_or_create_model(col, model_name):

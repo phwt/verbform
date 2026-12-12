@@ -82,7 +82,7 @@ The `VerbForm` note type stores scraped values in separate snake_case fields and
 
 The note fields include `full_translation`, `base_translation`, `german`, `base_german`, `cefr_level`, `article`, `genitive`, `plural`, `conjugations`, audio, definitions, and examples. Noun endings from Verbformen are split into full `genitive` and `plural` forms; the raw combined declension is not stored separately. `german` is the note type's sort field. CEFR levels are read from Verbformen search results and shown on the card back when available. The first audio clip uses Anki's autoplay; a second clip is available through a manual audio control. Edit card layouts in Anki's **Manage Note Types** screen; the scraper stores data only, not rendered card HTML.
 
-Generated notes are tagged by word type (for example, `VerbForm::verb`) and by CEFR level when available (for example, `VerbForm::CEFR::A1`).
+Generated notes are tagged by word type (for example, `VerbForm::verb`) and by CEFR level when available (for example, `VerbForm::A1`).
 
 ## Customization
 ![Card Design](https://preview.redd.it/i-made-a-small-python-tool-for-creating-german-verb-anki-v0-v5br28smbi4e1.png?width=1504&format=png&auto=webp&s=976c1ad505d3b4e3114c30689d172a22ec425574)

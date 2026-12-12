@@ -53,6 +53,12 @@ _ENTRY_ANSWER = """
 {{/example_german}}
 """
 
+_CARD_BACK_TEMPLATE = """
+<div class="verbform-card entry-card {{word_type}} {{article}}">
+""" + _ENTRY_CONTENT + _ENTRY_ANSWER + """
+</div>
+"""
+
 CARD_TEMPLATES = [
     {
         "name": "Translation to German",
@@ -65,37 +71,23 @@ CARD_TEMPLATES = [
 <div class="prompt">{{full_translation}}</div>
 </div>
 """,
-        "afmt": """
-<div class="verbform-card entry-card {{word_type}} {{article}}">
-"""
-        + _ENTRY_CONTENT
-        + _ENTRY_ANSWER
-        + """
-</div>
-""",
+        "afmt": _CARD_BACK_TEMPLATE,
     },
     {
         "name": "German to Translation",
         "qfmt": """
-{{#enable_reverse}}
-<div class="verbform-card entry-card {{word_type}} {{article}}">
-"""
-        + _ENTRY_HEADING
-        + """
+<div class="verbform-card entry-card {{word_type}}">
+<div class="entry-meta">
+{{#cefr_level}}<span>{{cefr_level}}</span><span class="meta-separator">·</span>{{/cefr_level}}
+<span>{{word_type}}</span>
 </div>
-{{/enable_reverse}}
-""",
-        "afmt": """
-{{#enable_reverse}}
-{{FrontSide}}
-<div class="verbform-card answer-card {{word_type}}">
-"""
-        + _ENTRY_DETAILS
-        + _ENTRY_ANSWER
-        + """
+<div class="entry-word">
+{{#base_german}}<span class="lemma">{{base_german}}</span>{{/base_german}}
+{{^base_german}}<span class="lemma">{{german}}</span>{{/base_german}}
 </div>
-{{/enable_reverse}}
+</div>
 """,
+        "afmt": _CARD_BACK_TEMPLATE,
     },
 ]
 
@@ -116,6 +108,12 @@ CARD_CSS = """
 }
 .question-card {
     min-height: 240px;
+}
+.answer-card.verbform-card {
+    padding-top: 0;
+}
+.front-block.verbform-card {
+    padding-bottom: 0;
 }
 .entry-meta {
     color: #999;
