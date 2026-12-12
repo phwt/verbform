@@ -19,7 +19,6 @@ WIKI_URL = f"{GITHUB_URL}/wiki"
 ISSUES_URL = f"{GITHUB_URL}/issues"
 
 # Deck options
-CREATE_REVERSE = False
 CREATE_CLOZE = False
 
 # Rate limiting (prevents HTTP 429 errors when mass-scraping)
