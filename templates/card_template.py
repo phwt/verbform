@@ -112,12 +112,6 @@ CARD_CSS = """
 .question-card {
     min-height: 240px;
 }
-.answer-card.verbform-card {
-    padding-top: 0;
-}
-.front-block.verbform-card {
-    padding-bottom: 0;
-}
 .entry-meta {
     color: #999;
     font-size: 14px;
