@@ -19,7 +19,6 @@ FIELD_NAMES = [
     "definition",
     "example_german",
     "example_translation",
-    "enable_reverse",
 ]
 
 _ENTRY_HEADING = """
@@ -251,7 +250,7 @@ _AUDIO_KEYS = (
 _SOUND_TAG_RE = re.compile(r"\[sound:[^\]]+\]")
 
 
-def build_note_fields(data, create_reverse=False):
+def build_note_fields(data):
     word_type = data["type"]
     german = data.get(_WORD_KEYS[word_type], "")
     english = data.get(_TRANSLATION_KEYS[word_type], "")
@@ -284,7 +283,6 @@ def build_note_fields(data, create_reverse=False):
         "definition": data.get(_DEFINITION_KEYS[word_type], ""),
         "example_german": data.get(example_german_key, ""),
         "example_translation": data.get(example_english_key, ""),
-        "enable_reverse": "yes" if create_reverse else "",
     }
 
 

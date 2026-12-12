@@ -58,9 +58,7 @@ def _get_or_create_model(col, model_name):
 
 def _add_verbform_note(col, model, deck_id, data, config):
     note = col.new_note(model)
-    for field_name, value in build_note_fields(
-        data, create_reverse=config.CREATE_REVERSE
-    ).items():
+    for field_name, value in build_note_fields(data).items():
         note[field_name] = value
 
     _add_note_tags(note, data)

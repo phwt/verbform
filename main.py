@@ -34,15 +34,12 @@ def main():
         return
 
     for arg in sys.argv:
-        if arg == '--reverse':
-            config.CREATE_REVERSE = True
-        elif arg == '--cloze':
+        if arg == '--cloze':
             config.CREATE_CLOZE = True
 
-    if config.CREATE_REVERSE:
-        sys.argv.remove('--reverse')
     if config.CREATE_CLOZE:
         sys.argv.remove('--cloze')
+
     if sys.argv[1] == '--noun':
         if len(sys.argv) < 3:
             print(f"{Fore.RED}Error: At least one noun is required after --noun{Style.RESET_ALL}")

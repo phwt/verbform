@@ -66,9 +66,6 @@ python main.py --adverb gern
 
 ### Advanced Flags
 
-You can combine flags to generate additional card types.
-
-  * `--reverse`: Enables the reverse card template on the same note, so Anki creates a second card.
   * `--cloze`: Generates cloze deletion cards based on the word type:
       * **Verbs:** Clozes for 3rd person Präsens, 3rd person Präteritum, and Past Participle.
       * **Nouns:** Clozes for Article (der/die/das), Genitive case, and Plural form.
@@ -76,12 +73,12 @@ You can combine flags to generate additional card types.
 **Example:**
 
 ```bash
-python main.py --noun Buch --reverse --cloze
+python main.py --noun Buch --cloze
 ```
 
 ## Anki note type
 
-The `VerbForm` note type stores scraped values in separate snake_case fields and defines translation-to-German and German-to-translation card templates. The translation fields use the language selected by `LANGUAGE`. Reverse cards are generated from the same note when `--reverse` is used. If you set `MODEL_NAME` to another note type, it must include the VerbForm fields and two card templates.
+The `VerbForm` note type stores scraped values in separate snake_case fields and defines translation-to-German and German-to-translation card templates. Each note creates both cards by default; choose either or both card templates in Anki when studying. The translation fields use the language selected by `LANGUAGE`. If you set `MODEL_NAME` to another note type, it must include the VerbForm fields and two card templates.
 
 The note fields include `full_translation`, `base_translation`, `german`, `base_german`, `cefr_level`, `article`, `genitive`, `plural`, `conjugations`, audio, definitions, and examples. Noun endings from Verbformen are split into full `genitive` and `plural` forms; the raw combined declension is not stored separately. `german` is the note type's sort field. CEFR levels are read from Verbformen search results and shown on the card back when available. The first audio clip uses Anki's autoplay; a second clip is available through a manual audio control. Edit card layouts in Anki's **Manage Note Types** screen; the scraper stores data only, not rendered card HTML.
 
