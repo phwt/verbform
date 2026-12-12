@@ -37,23 +37,26 @@ Before running the script, edit `config.py` to match your system settings.
 
 **Important:** Close Anki before running these commands to avoid database locks.
 
-### Verbs
+### Automatic lookup
 
-You can add one or multiple verbs at once.
+Without a type flag, VerbForm searches for each word and creates entries for every exact verb, noun, adjective, or adverb match. Noun inflections are resolved to their dictionary forms, so a plural such as `Zutaten` creates an entry for `die Zutat`. This lets you mix word types in one run.
 
 ```bash
-# Single verb
-python main.py lernen
+# One word
+python main.py Haus
 
-# Multiple verbs
-python main.py machen spielen gehen
+# Mixed words and types
+python main.py arbeiten Flugzeug ganz gern
 ```
 
-### Nouns, Adjectives, and Adverbs
+### Explicit lookup
 
-Use specific flags for non-verb types.
+Use a type flag to restrict lookup to one category.
 
 ```bash
+# Verb
+python main.py --verb arbeiten
+
 # Noun
 python main.py --noun Buch
 
@@ -63,6 +66,8 @@ python main.py --adjective ganz
 # Adverb
 python main.py --adverb gern
 ```
+
+If a word has exact matches in multiple categories, automatic lookup creates an entry for each matching category. Explicit lookup only uses the requested category.
 
 ### Advanced Flags
 

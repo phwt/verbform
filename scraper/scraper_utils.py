@@ -1,13 +1,27 @@
 import time
 import random
+import unicodedata
 import cloudscraper
 from bs4 import BeautifulSoup
-from urllib.parse import quote, urlencode, urlparse
+from urllib.parse import quote, unquote, urlencode, urlparse
 
 
 # Session cache to reuse cloudscraper sessions across requests
 # This avoids solving Cloudflare challenges repeatedly
 _session_cache = {}
+_word_entry_cache = {}
+_word_candidate_cache = {}
+
+_WORD_RESULT_PREFIXES = {
+    "verb": "vStckInfverb:",
+    "noun": "vStckInfsubstantiv:",
+    "adjective": "vStckInfadjektiv:",
+    "adverb": "vStckInfadverb:",
+}
+
+
+def _normalized_word(word):
+    return unicodedata.normalize("NFC", word).casefold()
 
 
 def get_scraper_for_domain(domain):
@@ -99,18 +113,54 @@ def styled_entry_url(word, word_type):
     return f"https://www.verbformen.com{paths[word_type]}"
 
 
-def extract_cefr_level(word, word_type, config):
-    """Find a word's CEFR level in Verbformen's dictionary search results."""
-    result_ids = {
-        "verb": "vStckInfverb:",
-        "noun": "vStckInfsubstantiv:",
-        "adjective": "vStckInfadjektiv:",
-        "adverb": "vStckInfadverb:",
-    }
-    if word_type not in result_ids:
-        raise ValueError(f"Unsupported word type for CEFR lookup: {word_type}")
+def _entry_matches_word(entry, word, word_type):
+    headword_container = entry.find(
+        "div",
+        style=lambda value: value and "display: flex" in value,
+    )
+    headword = headword_container.find("q") if headword_container else None
+    if (
+        headword
+        and _normalized_word(headword.get_text("", strip=True))
+        == _normalized_word(word)
+    ):
+        return True
 
-    url = f"{config.BASE_URL}/suche/?{urlencode({'w': word})}"
+    if word_type != "noun":
+        return False
+
+    forms = entry.find(
+        "p",
+        class_="r1Zeile",
+        style=lambda value: value and "font-size" in value,
+    )
+    return bool(
+        forms
+        and any(
+            _normalized_word(form.get_text("", strip=True))
+            == _normalized_word(word)
+            for form in forms.find_all("q")
+        )
+    )
+
+
+def _candidate_word(entry, entry_id, prefix):
+    detail_link = entry.find("a", href=True)
+    if detail_link:
+        slug = urlparse(detail_link["href"]).path.rsplit("/", 1)[-1]
+        if slug.endswith(".htm"):
+            return unquote(slug[:-4])
+    return entry_id[len(prefix):].split("#", 1)[0]
+
+
+def lookup_word_candidates(word, config):
+    """Return matching entries, including noun declension forms."""
+    search_word = unicodedata.normalize("NFC", word)
+    url = f"{config.BASE_URL}/suche/?{urlencode({'w': search_word})}"
+    cache_key = (config.BASE_URL.rstrip("/"), _normalized_word(search_word))
+    if cache_key in _word_candidate_cache:
+        return [dict(candidate) for candidate in _word_candidate_cache[cache_key]]
+
     headers = {
         "User-Agent": (
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -120,23 +170,69 @@ def extract_cefr_level(word, word_type, config):
     }
     response, error = fetch_with_retry(url, headers, config)
     if error:
-        print(f"Warning: Could not fetch CEFR level for '{word}': {error}")
-        return ""
+        print(f"Error: Could not look up '{word}': {error}")
+        return None
 
-    expected_prefix = result_ids[word_type]
     soup = BeautifulSoup(response.text, "html.parser")
+    candidates = []
+    seen = set()
     for result in soup.select("div.bTrf"):
-        entry = next(
-            (
-                tag
-                for tag in result.find_all(id=True)
-                if tag["id"].startswith(expected_prefix)
-                and tag["id"][len(expected_prefix):].casefold() == word.casefold()
-            ),
-            None,
-        )
-        if entry:
-            level = result.select_one(".bZrt")
-            return level.get_text(strip=True) if level else ""
+        level = result.select_one(".bZrt")
+        level = level.get_text(strip=True) if level else ""
+        for entry in result.find_all(id=True):
+            entry_id = entry["id"]
+            for word_type, prefix in _WORD_RESULT_PREFIXES.items():
+                if not entry_id.startswith(prefix) or not _entry_matches_word(
+                    entry, word, word_type
+                ):
+                    continue
+                candidate_word = _candidate_word(entry, entry_id, prefix)
+                candidate_key = (word_type, _normalized_word(candidate_word))
+                if candidate_key in seen:
+                    continue
+                seen.add(candidate_key)
+                candidates.append({
+                    "type": word_type,
+                    "word": candidate_word,
+                    "cefr_level": level,
+                })
 
-    return ""
+                canonical_key = (
+                    config.BASE_URL.rstrip("/"),
+                    _normalized_word(candidate_word),
+                )
+                _word_entry_cache.setdefault(canonical_key, {}).setdefault(
+                    word_type, level
+                )
+
+    _word_candidate_cache[cache_key] = candidates
+    entries = {}
+    for candidate in candidates:
+        entries.setdefault(candidate["type"], candidate["cefr_level"])
+    _word_entry_cache[cache_key] = entries
+    return [dict(candidate) for candidate in candidates]
+
+
+def lookup_word_entries(word, config):
+    """Return matching parts of speech and CEFR levels for a word."""
+    cache_key = (config.BASE_URL.rstrip("/"), _normalized_word(word))
+    if cache_key in _word_entry_cache:
+        return dict(_word_entry_cache[cache_key])
+
+    candidates = lookup_word_candidates(word, config)
+    if candidates is None:
+        return None
+
+    entries = {}
+    for candidate in candidates:
+        entries.setdefault(candidate["type"], candidate["cefr_level"])
+    return entries
+
+
+def extract_cefr_level(word, word_type, config):
+    """Find a word's CEFR level in Verbformen's dictionary search results."""
+    if word_type not in _WORD_RESULT_PREFIXES:
+        raise ValueError(f"Unsupported word type for CEFR lookup: {word_type}")
+
+    entries = lookup_word_entries(word, config)
+    return entries.get(word_type, "") if entries is not None else ""
