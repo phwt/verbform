@@ -22,8 +22,13 @@ def main():
     print(f"📚 Welcome to VerbForm! 🇩🇪")
     print(f"================================{Style.RESET_ALL}\n")
 
+    no_wait = '--no-wait' in sys.argv
+    if no_wait:
+        sys.argv.remove('--no-wait')
+
     print(f"{Fore.YELLOW}Please make sure that Anki is closed before proceeding.{Style.RESET_ALL}")
-    input(f"{Fore.YELLOW}Press Enter to continue once Anki is closed...{Style.RESET_ALL}")
+    if not no_wait:
+        input(f"{Fore.YELLOW}Press Enter to continue once Anki is closed...{Style.RESET_ALL}")
     
     if len(sys.argv) < 2:
         print(f"{Fore.RED}Error: Arguments required{Style.RESET_ALL}")

@@ -66,6 +66,7 @@ python main.py --adverb gern
 
 ### Advanced Flags
 
+  * `--no-wait`: Skips the prompt to press Enter after closing Anki.
   * `--cloze`: Generates cloze deletion cards based on the word type:
       * **Verbs:** Clozes for 3rd person Präsens, 3rd person Präteritum, and Past Participle.
       * **Nouns:** Clozes for Article (der/die/das), Genitive case, and Plural form.
