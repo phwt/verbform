@@ -2,7 +2,7 @@ import requests
 from bs4 import BeautifulSoup
 from verb_scraper import download_audio
 import os
-from scraper_utils import extract_cefr_level, fetch_with_retry
+from scraper_utils import extract_cefr_level, fetch_with_retry, styled_entry_url
 
 def extract_adjective_data(word, config):
     """Main function to extract adjective data from verben.de"""
@@ -19,6 +19,7 @@ def extract_adjective_data(word, config):
     
     soup = BeautifulSoup(response.text, "html.parser")
     data = {}
+    data["source_url"] = styled_entry_url(word, "adjective")
 
     adjective_element = soup.find("div", class_="rCntr rClear")
     if adjective_element:

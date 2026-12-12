@@ -1,7 +1,7 @@
 import cloudscraper
 from bs4 import BeautifulSoup
 import os
-from scraper_utils import extract_cefr_level, fetch_with_retry
+from scraper_utils import extract_cefr_level, fetch_with_retry, styled_entry_url
 
 def download_audio(url, filename, media_path, base_url):
     """Helper function to download audio files"""
@@ -60,6 +60,7 @@ def extract_verb_data(word, config):
     
     soup = BeautifulSoup(response.text, "html.parser")
     data = {}
+    data["source_url"] = styled_entry_url(normalized_word, "verb")
     
     verb_element = soup.find("span", id="grundform")
     if verb_element:

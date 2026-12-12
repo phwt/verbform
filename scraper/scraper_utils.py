@@ -2,7 +2,7 @@ import time
 import random
 import cloudscraper
 from bs4 import BeautifulSoup
-from urllib.parse import urlencode, urlparse
+from urllib.parse import quote, urlencode, urlparse
 
 
 # Session cache to reuse cloudscraper sessions across requests
@@ -82,6 +82,21 @@ def fetch_with_retry(url, headers, config, max_retries=3, base_delay=2):
             return None, f"Request error: {str(e)}"
 
     return None, "Max retries exceeded"
+
+
+def styled_entry_url(word, word_type):
+    """Return the public Verbformen page for a scraped entry."""
+    word_path = quote(word, safe="")
+    paths = {
+        "verb": f"/conjugation/{word_path}.htm",
+        "noun": f"/declension/nouns/{word_path}.htm",
+        "adjective": f"/declension/adjectives/{word_path}.htm",
+    }
+    if word_type == "adverb":
+        return f"https://www.verbformen.com/?{urlencode({'w': word})}"
+    if word_type not in paths:
+        raise ValueError(f"Unsupported word type for entry link: {word_type}")
+    return f"https://www.verbformen.com{paths[word_type]}"
 
 
 def extract_cefr_level(word, word_type, config):

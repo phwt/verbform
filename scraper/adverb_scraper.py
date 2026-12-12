@@ -1,7 +1,7 @@
 import requests
 from bs4 import BeautifulSoup
 import os
-from scraper_utils import extract_cefr_level, fetch_with_retry
+from scraper_utils import extract_cefr_level, fetch_with_retry, styled_entry_url
 
 def extract_adverb_data(word, config):
     """Main function to extract adverb data from verben.de"""
@@ -18,6 +18,7 @@ def extract_adverb_data(word, config):
     
     soup = BeautifulSoup(response.text, "html.parser")
     data = {}
+    data["source_url"] = styled_entry_url(word, "adverb")
 
     adverb_element = soup.find("div", class_="rCntr rClear")
     if adverb_element:

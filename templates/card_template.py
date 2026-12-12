@@ -19,6 +19,7 @@ FIELD_NAMES = [
     "definition",
     "example_german",
     "example_translation",
+    "source_url",
 ]
 
 _ENTRY_HEADING = """
@@ -51,6 +52,8 @@ _ENTRY_ANSWER = """
 {{#example_translation}}<div class="example-translation">» {{example_translation}}</div>{{/example_translation}}
 </div>
 {{/example_german}}
+</br>
+{{#source_url}}<div class="source-link"><a href="{{source_url}}" target="_blank" rel="noopener noreferrer">Verbformen</a></div>{{/source_url}}
 """
 
 _CARD_BACK_TEMPLATE = """
@@ -281,6 +284,7 @@ def build_note_fields(data):
         "definition": data.get(_DEFINITION_KEYS[word_type], ""),
         "example_german": data.get(example_german_key, ""),
         "example_translation": data.get(example_english_key, ""),
+        "source_url": data.get("source_url", ""),
     }
 
 
