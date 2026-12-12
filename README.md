@@ -88,7 +88,7 @@ Generated notes are tagged by word type (for example, `VerbForm::verb`) and by C
 ## Customization
 ![Card Design](https://preview.redd.it/i-made-a-small-python-tool-for-creating-german-verb-anki-v0-v5br28smbi4e1.png?width=1504&format=png&auto=webp&s=976c1ad505d3b4e3114c30689d172a22ec425574)
   * **Logic:** Edit `config.py` to change language settings.
-  * **Design:** Default card templates and styling are defined in `templates/card_template.py`; collection-specific changes can be made in Anki's **Manage Note Types** screen.
+  * **Design:** Edit the card HTML in `templates/*.html` and styling in `templates/card.css`. Field mapping stays in `templates/card_template.py`; collection-specific changes can also be made in Anki's **Manage Note Types** screen.
 
 ## Contributing
 

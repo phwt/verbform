@@ -1,0 +1,11 @@
+<div class="verbform-card entry-card {{word_type}}">
+  <div class="entry-meta">
+    {{#cefr_level}}<span>{{cefr_level}}</span
+    ><span class="meta-separator">·</span>{{/cefr_level}}
+    <span>{{word_type}}</span>
+  </div>
+  <div class="entry-word">
+    {{#base_german}}<span class="lemma">{{base_german}}</span>{{/base_german}}
+    {{^base_german}}<span class="lemma">{{german}}</span>{{/base_german}}
+  </div>
+</div>

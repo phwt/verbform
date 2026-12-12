@@ -1,0 +1,44 @@
+<div class="verbform-card entry-card {{word_type}} {{article}}">
+  <div class="entry-meta">
+    {{#cefr_level}}<span>{{cefr_level}}</span
+    ><span class="meta-separator">·</span>{{/cefr_level}}
+    <span>{{word_type}}</span>
+  </div>
+  <div class="entry-word">
+    {{#base_german}}{{#article}}<span class="article">{{article}}</span>
+    {{/article}}<span class="lemma">{{base_german}}</span>{{/base_german}}
+    {{^base_german}}<span class="lemma">{{german}}</span>{{/base_german}}
+    {{#audio}}<span class="audio">{{audio}}</span>{{/audio}}
+  </div>
+  {{#conjugations}}
+  <div class="forms">{{conjugations}}</div>
+  {{/conjugations}} {{#genitive}}
+  <div class="forms">
+    {{genitive}}{{#plural}} <span class="forms-separator">·</span>
+    <span class="plural-form">{{plural}}</span>{{/plural}}
+  </div>
+  {{/genitive}} {{^genitive}}{{#plural}}
+  <div class="forms"><span class="plural-form">{{plural}}</span></div>
+  {{/plural}}{{/genitive}} {{#secondary_audio}}
+  <div class="manual-audio">
+    <audio controls preload="none" src="{{secondary_audio}}"></audio>
+  </div>
+  {{/secondary_audio}}
+  <div class="translation">{{full_translation}}</div>
+  {{#definition}}
+  <div class="definition">{{definition}}</div>
+  {{/definition}} {{#example_german}}
+  <div class="example">
+    <div class="example-german">» {{example_german}}</div>
+    {{#example_translation}}
+    <div class="example-translation">» {{example_translation}}</div>
+    {{/example_translation}}
+  </div>
+  {{/example_german}} {{#source_url}}
+  <div class="source-link">
+    <a href="{{source_url}}" target="_blank" rel="noopener noreferrer"
+      >Verbformen</a
+    >
+  </div>
+  {{/source_url}}
+</div>

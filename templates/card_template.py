@@ -1,4 +1,5 @@
 import re
+from pathlib import Path
 from urllib.parse import quote
 
 
@@ -22,196 +23,26 @@ FIELD_NAMES = [
     "source_url",
 ]
 
-_ENTRY_HEADING = """
-<div class="entry-meta">
-{{#cefr_level}}<span>{{cefr_level}}</span><span class="meta-separator">·</span>{{/cefr_level}}
-<span>{{word_type}}</span>
-</div>
-<div class="entry-word">
-{{#base_german}}{{#article}}<span class="article">{{article}}</span> {{/article}}<span class="lemma">{{base_german}}</span>{{/base_german}}
-{{^base_german}}<span class="lemma">{{german}}</span>{{/base_german}}
-{{#audio}}<span class="audio">{{audio}}</span>{{/audio}}
-</div>
-"""
+_TEMPLATE_DIR = Path(__file__).resolve().parent
 
-_ENTRY_DETAILS = """
-{{#conjugations}}<div class="forms">{{conjugations}}</div>{{/conjugations}}
-{{#genitive}}<div class="forms">{{genitive}}{{#plural}} <span class="forms-separator">·</span> <span class="plural-form">{{plural}}</span>{{/plural}}</div>{{/genitive}}
-{{^genitive}}{{#plural}}<div class="forms"><span class="plural-form">{{plural}}</span></div>{{/plural}}{{/genitive}}
-{{#secondary_audio}}<div class="manual-audio"><audio controls preload="none" src="{{secondary_audio}}"></audio></div>{{/secondary_audio}}
-"""
 
-_ENTRY_CONTENT = _ENTRY_HEADING + _ENTRY_DETAILS
-
-_ENTRY_ANSWER = """
-<div class="translation">{{full_translation}}</div>
-{{#definition}}<div class="definition">{{definition}}</div>{{/definition}}
-{{#example_german}}
-<div class="example">
-<div class="example-german">» {{example_german}}</div>
-{{#example_translation}}<div class="example-translation">» {{example_translation}}</div>{{/example_translation}}
-</div>
-{{/example_german}}
-{{#source_url}}<div class="source-link"><a href="{{source_url}}" target="_blank" rel="noopener noreferrer">Verbformen</a></div>{{/source_url}}
-"""
-
-_CARD_BACK_TEMPLATE = """
-<div class="verbform-card entry-card {{word_type}} {{article}}">
-""" + _ENTRY_CONTENT + _ENTRY_ANSWER + """
-</div>
-"""
+def _read_template(filename):
+    return (_TEMPLATE_DIR / filename).read_text(encoding="utf-8")
 
 CARD_TEMPLATES = [
     {
         "name": "Translation to German",
-        "qfmt": """
-<div class="verbform-card question-card {{word_type}}">
-<div class="entry-meta">
-{{#cefr_level}}<span>{{cefr_level}}</span><span class="meta-separator">·</span>{{/cefr_level}}
-<span>{{word_type}}</span>
-</div>
-<div class="prompt">{{full_translation}}</div>
-</div>
-""",
-        "afmt": _CARD_BACK_TEMPLATE,
+        "qfmt": _read_template("card1-translation-to-german-front.html"),
+        "afmt": _read_template("card-back.html"),
     },
     {
         "name": "German to Translation",
-        "qfmt": """
-<div class="verbform-card entry-card {{word_type}}">
-<div class="entry-meta">
-{{#cefr_level}}<span>{{cefr_level}}</span><span class="meta-separator">·</span>{{/cefr_level}}
-<span>{{word_type}}</span>
-</div>
-<div class="entry-word">
-{{#base_german}}<span class="lemma">{{base_german}}</span>{{/base_german}}
-{{^base_german}}<span class="lemma">{{german}}</span>{{/base_german}}
-</div>
-</div>
-""",
-        "afmt": _CARD_BACK_TEMPLATE,
+        "qfmt": _read_template("card2-german-to-translation-front.html"),
+        "afmt": _read_template("card-back.html"),
     },
 ]
 
-CARD_CSS = """
-.card {
-    background: #303030;
-    color: #e8e8e8;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 17px;
-    line-height: 1.45;
-    text-align: center;
-}
-.verbform-card {
-    box-sizing: border-box;
-    margin: 0 auto;
-    max-width: 760px;
-    padding: 18px 22px 22px;
-}
-.question-card {
-    min-height: 240px;
-}
-.entry-meta {
-    color: #999;
-    font-size: 14px;
-    text-align: left;
-}
-.meta-separator, .forms-separator {
-    margin: 0 5px;
-}
-.entry-word {
-    font-size: 36px;
-    font-weight: 700;
-    line-height: 1.2;
-    margin: 28px 0 14px;
-}
-.noun.der .entry-word .lemma {
-    color: #329dcc;
-}
-.noun.die .entry-word .lemma {
-    color: #e05259;
-}
-.noun.das .entry-word .lemma {
-    color: #66a56b;
-}
-.noun .entry-word .article {
-    color: #e8e8e8;
-}
-.verb .entry-word {
-    color: #e6a14a;
-}
-.audio {
-    display: inline-block;
-    font-size: 0.45em;
-    margin-left: 7px;
-    vertical-align: middle;
-}
-.forms {
-    color: #e2e2e2;
-    font-size: 21px;
-    font-weight: 700;
-    margin: 0 auto 18px;
-}
-.forms-separator {
-    color: #aaa;
-    font-weight: 400;
-}
-.plural-form {
-    color: #d69b4d;
-}
-.translation {
-    font-size: 19px;
-    margin: 22px auto 8px;
-    max-width: 680px;
-}
-.definition {
-    color: #999;
-    font-size: 15px;
-    font-style: italic;
-    margin: 8px auto;
-    max-width: 680px;
-}
-.example {
-    color: #aaa;
-    font-size: 15px;
-    margin: 8px auto 0;
-    max-width: 680px;
-}
-.example-german {
-    color: #ddd;
-}
-.example-translation {
-    color: #aaa;
-}
-.source-link {
-    margin: 16px auto 0;
-}
-.question-card .prompt {
-    font-size: 23px;
-    margin: 62px auto 24px;
-    max-width: 680px;
-}
-.manual-audio audio {
-    display: block;
-    height: 32px;
-    margin: 8px auto 14px;
-    max-width: 100%;
-}
-@media (max-width: 480px) {
-    .verbform-card {
-        padding: 16px 14px 20px;
-    }
-    .question-card {
-        min-height: 220px;
-    }
-    .entry-word {
-        font-size: 31px;
-    }
-    .forms {
-        font-size: 19px;
-    }
-}
-"""
+CARD_CSS = _read_template("card.css")
 
 _WORD_KEYS = {
     "verb": "verb",
