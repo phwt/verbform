@@ -52,7 +52,6 @@ _ENTRY_ANSWER = """
 {{#example_translation}}<div class="example-translation">» {{example_translation}}</div>{{/example_translation}}
 </div>
 {{/example_german}}
-</br>
 {{#source_url}}<div class="source-link"><a href="{{source_url}}" target="_blank" rel="noopener noreferrer">Verbformen</a></div>{{/source_url}}
 """
 
@@ -183,6 +182,9 @@ CARD_CSS = """
 }
 .example-translation {
     color: #aaa;
+}
+.source-link {
+    margin: 16px auto 0;
 }
 .question-card .prompt {
     font-size: 23px;
