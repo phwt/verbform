@@ -69,7 +69,7 @@ def extract_verb_data(word, config):
         data["verb"] = explode[0]
         
         if audio_link := verb_element.find("a"):
-            audio_filename = f"{data['verb']}_infinitiv.mp3"
+            audio_filename = f"{normalized_word}_infinitiv.mp3"
             data["audio_infinitive"] = download_audio(
                 audio_link["href"],
                 audio_filename,
@@ -81,7 +81,7 @@ def extract_verb_data(word, config):
         data["conjugations"] = conjugations.text.strip().replace("·", ",")
         
         if audio_link := conjugations.find("a"):
-            audio_filename = f"{data['verb']}_conjugations.mp3"
+            audio_filename = f"{normalized_word}_conjugations.mp3"
             data["audio_conjugations"] = download_audio(
                 audio_link["href"],
                 audio_filename,

@@ -126,7 +126,13 @@ def main():
                 lookup_word = candidate["word"]
                 word_data = extract_multiple([lookup_word], config).get(lookup_word)
                 if word_data:
-                    print(f"{Fore.GREEN}✅ Adding card for the {singular}: {word}{Style.RESET_ALL}")
+                    entry_label = (
+                        f"{word} [{lookup_word}]" if lookup_word != word else word
+                    )
+                    print(
+                        f"{Fore.GREEN}✅ Adding card for the {singular}: "
+                        f"{entry_label}{Style.RESET_ALL}"
+                    )
                     add_card_to_anki(word_data, config)
                 else:
                     print(f"{Fore.RED}❌ No information found for the {singular}: {word}{Style.RESET_ALL}")

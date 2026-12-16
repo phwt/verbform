@@ -18,10 +18,11 @@ _WORD_RESULT_PREFIXES = {
     "adjective": "vStckInfadjektiv:",
     "adverb": "vStckInfadverb:",
 }
+_VERB_DETAIL_PATH_MARKERS = ("/konjugation/", "/conjugation/")
 
 
 def _normalized_word(word):
-    return unicodedata.normalize("NFC", word).casefold()
+    return unicodedata.normalize("NFC", word).casefold().replace("·", "")
 
 
 def get_scraper_for_domain(domain):
@@ -100,7 +101,7 @@ def fetch_with_retry(url, headers, config, max_retries=3, base_delay=2):
 
 def styled_entry_url(word, word_type):
     """Return the public Verbformen page for a scraped entry."""
-    word_path = quote(word, safe="")
+    word_path = quote(word, safe="=")
     paths = {
         "verb": f"/conjugation/{word_path}.htm",
         "noun": f"/declension/nouns/{word_path}.htm",
@@ -144,12 +145,35 @@ def _entry_matches_word(entry, word, word_type):
     )
 
 
-def _candidate_word(entry, entry_id, prefix):
-    detail_link = entry.find("a", href=True)
-    if detail_link:
-        slug = urlparse(detail_link["href"]).path.rsplit("/", 1)[-1]
-        if slug.endswith(".htm"):
-            return unquote(slug[:-4])
+def _candidate_word(entry, entry_id, word_type):
+    prefix = _WORD_RESULT_PREFIXES[word_type]
+    variant_id = entry_id.partition("#")[2]
+    fallback_word = None
+
+    for detail_link in entry.find_all("a", href=True):
+        path = urlparse(detail_link["href"]).path
+        if word_type == "verb" and not any(
+            marker in path.lower() for marker in _VERB_DETAIL_PATH_MARKERS
+        ):
+            continue
+
+        slug = path.rsplit("/", 1)[-1]
+        if not slug.endswith(".htm"):
+            continue
+
+        candidate_word = unquote(slug[:-4])
+        if fallback_word is None:
+            fallback_word = candidate_word
+        if word_type != "verb":
+            return candidate_word
+        if variant_id and (
+            _normalized_word(candidate_word).replace("-", "").replace("=", "")
+            == _normalized_word(variant_id).replace("-", "").replace("=", "")
+        ):
+            return candidate_word
+
+    if fallback_word is not None:
+        return fallback_word
     return entry_id[len(prefix):].split("#", 1)[0]
 
 
@@ -186,7 +210,7 @@ def lookup_word_candidates(word, config):
                     entry, word, word_type
                 ):
                     continue
-                candidate_word = _candidate_word(entry, entry_id, prefix)
+                candidate_word = _candidate_word(entry, entry_id, word_type)
                 candidate_key = (word_type, _normalized_word(candidate_word))
                 if candidate_key in seen:
                     continue
